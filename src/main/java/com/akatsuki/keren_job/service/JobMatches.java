@@ -20,7 +20,12 @@ public record JobMatches(String message, List<JobMatches.Job> jobs) {
     private static final Pattern POSTING = Pattern.compile("https://hiremetech\\.com/job/[0-9]+");
 
     public record Job(String title, String company, String location, String workMode,
-                      String postedDate, String url, String why) {
+                      String postedDate, String url, String why, String description) {
+
+        public String tailoringContext() {
+            String posting = title + " at " + company + "\nPosting: " + url;
+            return description.isEmpty() ? posting : posting + "\n\n" + description;
+        }
     }
 
     public static JobMatches fromAnswer(String answer) {
@@ -69,7 +74,7 @@ public record JobMatches(String message, List<JobMatches.Job> jobs) {
             return null;
         }
         return new Job(title, company, text(item, "location"), text(item, "workMode"),
-                text(item, "postedDate"), url, text(item, "why"));
+                text(item, "postedDate"), url, text(item, "why"), text(item, "description"));
     }
 
     private static String text(JsonNode node, String field) {
